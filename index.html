@@ -707,17 +707,18 @@ video{max-width:100%}
         </select></div>
       <div><label>Hình dạng</label>
         <select id="lgShape">
-          <option value="circle">Tròn (gọn, đẹp)</option>
+          <option value="gold">Tròn viền vàng (đẹp nhất)</option>
+          <option value="circle">Tròn không viền</option>
           <option value="round">Vuông bo góc</option>
           <option value="none">Giữ nguyên logo</option>
         </select></div>
-      <div><label>Kích thước: <span id="lgSizeV"></span>% bề rộng khung</label><input type="range" id="lgSize" min="6" max="45" value="18" style="width:100%"></div>
-      <div><label>Độ đậm: <span id="lgOpV"></span>% (thấp hơn = mờ hơn)</label><input type="range" id="lgOp" min="30" max="100" value="60" style="width:100%"></div>
+      <div><label>Kích thước: <span id="lgSizeV"></span>% bề rộng khung</label><input type="range" id="lgSize" min="6" max="45" value="14" style="width:100%"></div>
+      <div><label>Độ đậm: <span id="lgOpV"></span>% (thấp hơn = mờ hơn)</label><input type="range" id="lgOp" min="30" max="100" value="100" style="width:100%"></div>
     </div>
     <div class="row">
       <canvas id="lgPrev" width="240" height="240" style="border:1px solid var(--line);border-radius:10px;max-width:100%;touch-action:none;cursor:grab"></canvas>
       <div style="flex:1;min-width:180px">
-        <div class="hint2" style="margin:0 0 8px"><b>Chạm hoặc kéo logo trong khung này để đặt đúng vị trí bạn muốn.</b> Khung hiện ảnh hoặc clip bạn vừa thêm (nếu có). Logo mặc định là logo Ngọc Hiếu Làng Sen.</div>
+        <div class="hint2" style="margin:0 0 8px"><b>Chạm hoặc kéo logo trong khung này để đặt đúng vị trí bạn muốn.</b> Khung hiện ảnh hoặc clip bạn vừa thêm (nếu có). Logo mặc định là logo Ngọc Hiếu Láng Sen, tròn viền vàng giống logo trên video của Xưởng Video Bạc.</div>
         <label style="margin-top:0">Tỉ lệ khung xem trước (khi chưa có ảnh mẫu)</label>
         <select id="lgPrevRatio"><option value="1:1">1:1 vuông</option><option value="4:5">4:5</option><option value="9:16">9:16 dọc</option><option value="16:9">16:9 ngang</option></select>
         <div class="row">
@@ -1584,14 +1585,16 @@ function loadLogo(src, custom){
     im.src = src;
   });
 }
-var LGC = {img:{pos:"br", shape:"circle", size:18, op:60, fx:null, fy:null}, vid:{pos:"br", shape:"circle", size:18, op:60, fx:null, fy:null}};
+var LGC = {img:{pos:"br", shape:"gold", size:14, op:100, fx:null, fy:null}, vid:{pos:"br", shape:"gold", size:14, op:100, fx:null, fy:null}};
+// cài đặt cũ còn để mặc định (tròn 18%, đậm 60%) thì chuyển sang logo tròn viền vàng mới
+function lgMigrate(){ ["img","vid"].forEach(function(k){ var c = LGC[k]; if(c.shape === "circle" && +c.size === 18 && +c.op === 60){ c.shape = "gold"; c.size = 14; c.op = 100; } }); }
 var lgTarget = "img";
 function lgSettings(){
   var c = LGC.img;
   return {on:$("lgOn").checked, pos:c.pos, shape:c.shape, size:c.size, op:c.op, fx:c.fx, fy:c.fy};
 }
 function lgSave(){
-  try{ localStorage.setItem("koc_lg3", JSON.stringify({on:$("lgOn").checked, img:LGC.img, vid:LGC.vid})); }catch(e){}
+  try{ localStorage.setItem("koc_lg3", JSON.stringify({v:2, on:$("lgOn").checked, img:LGC.img, vid:LGC.vid})); }catch(e){}
 }
 function lgLoadUi(){
   var c = LGC[lgTarget];
@@ -1612,6 +1615,7 @@ function lgRestore(){
       var o = JSON.parse(j);
       if(typeof o.on === "boolean") $("lgOn").checked = o.on;
       ["img","vid"].forEach(function(k){ if(o[k]) Object.keys(LGC[k]).forEach(function(f){ if(o[k][f] !== undefined) LGC[k][f] = o[k][f]; }); });
+      if(!o.v) lgMigrate();
     } else {
       var g = function(k){ return localStorage.getItem("koc_lg2_"+k); };
       if(g("on") !== null) $("lgOn").checked = g("on") === "true";
@@ -1620,6 +1624,7 @@ function lgRestore(){
       if(g("size")) LGC.img.size = +g("size");
       if(g("op")) LGC.img.op = +g("op");
       LGC.vid = JSON.parse(JSON.stringify(LGC.img));
+      lgMigrate();
     }
   }catch(e){}
   lgLoadUi();
@@ -1627,10 +1632,10 @@ function lgRestore(){
 
 function paintBadge(o, x, y, size, dh, shape){
   var lw = logoImg.naturalWidth, lh = logoImg.naturalHeight;
-  if(shape === "circle" || shape === "round"){
+  if(shape === "circle" || shape === "gold" || shape === "round"){
     var path = function(){
       o.beginPath();
-      if(shape === "circle"){ o.arc(x + size/2, y + size/2, size/2, 0, Math.PI*2); }
+      if(shape === "circle" || shape === "gold"){ o.arc(x + size/2, y + size/2, size/2, 0, Math.PI*2); }
       else {
         var r = size * 0.14;
         o.moveTo(x+r,y); o.lineTo(x+size-r,y); o.quadraticCurveTo(x+size,y,x+size,y+r);
@@ -1642,8 +1647,14 @@ function paintBadge(o, x, y, size, dh, shape){
     o.shadowColor = "rgba(0,0,0,0.30)"; o.shadowBlur = size * 0.07; o.shadowOffsetY = size * 0.02;
     path(); o.fillStyle = "#8b0004"; o.fill();
     o.shadowColor = "transparent"; o.shadowBlur = 0; o.shadowOffsetY = 0;
-    path(); o.clip();
+    o.save(); path(); o.clip();
     o.drawImage(logoImg, x, y, size, size);
+    o.restore();
+    if(shape === "gold"){ // viền vàng như logo trên video của Xưởng Video Bạc
+      var gr = o.createLinearGradient(x, y, x + size, y + size);
+      gr.addColorStop(0, "#fbe7a1"); gr.addColorStop(0.5, "#e2b44c"); gr.addColorStop(1, "#b8862a");
+      path(); o.lineWidth = Math.max(2, size * 0.045); o.strokeStyle = gr; o.stroke();
+    }
   } else {
     o.drawImage(logoImg, x, y, size, dh);
   }
