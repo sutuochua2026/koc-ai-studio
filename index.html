@@ -1378,7 +1378,7 @@ function makeObj(p){
   };
   if(kid) ci.model_note = KID_NOTE;
 
-  var avoid = ["CGI appearance","3D render look","Plastic skin","Over-smoothed skin","Heavy beauty filter","Facial alterations","Identity drift","Different outfits between panels","Different hairstyles between panels","Distorted anatomy","Distorted or extra fingers","Wrong number of charms or stones on the jewelry","Redesigned jewelry","Dull or tarnished jewelry","Any jewelry or accessories other than the reference jewelry","Any text or logo in the image unless labels are requested","Extra panels"];
+  var avoid = ["CGI appearance","3D render look","Plastic skin","Over-smoothed skin","Heavy beauty filter","Facial alterations","Identity drift","Different outfits between panels","Different hairstyles between panels","Distorted anatomy","Distorted or extra fingers","Extra, floating or disconnected arm or forearm","Jewelry on an arm that does not connect to the shoulder","Hand touching the body that belongs to no visible arm","Wrong number of charms or stones on the jewelry","Redesigned jewelry","Dull or tarnished jewelry","Any jewelry or accessories other than the reference jewelry","Any text or logo in the image unless labels are requested","Extra panels"];
   if(kid) avoid.push("Makeup","Adult or glamour styling","Suggestive pose or clothing");
 
   return {image_generation_prompt:{
@@ -2349,6 +2349,14 @@ function pickStyle(p, n, seed){
   var pool = stPool(p.type, true);
   return pool[(((seed || 1) - 1) + (n - 1)) % pool.length];
 }
+// Chống lỗi cánh tay không khớp: lắc, vòng, nhẫn đeo trên MỘT cánh tay liền mạch từ vai tới bàn tay
+function armLock(g){
+  var j = g === "finger" ? "ring" : "bracelet", on = g === "finger" ? "on a finger of her LEFT hand" : "on her LEFT wrist";
+  return "ARM LOCK (very important, check before you finish): the " + j + " is worn " + on + ". The LEFT arm is ONE continuous limb: left shoulder, upper arm, elbow, forearm, wrist and hand are all connected in a natural, physically possible pose. " +
+    "If the pose above has a hand touching the face, hair, shoulder, collarbone or chest, or resting on something, that hand is the LEFT hand wearing the " + j + ", and its forearm and elbow are visible and clearly lead back to her left shoulder. " +
+    "The " + j + " is never on a separate, floating or extra forearm, never on a wrist that does not join the hand next to it, and never on an arm coming in from the frame edge that does not belong to her body. " +
+    "The right arm wears no jewelry and stays relaxed, mostly out of the frame or hidden behind her body. Before finishing, follow each visible arm from the shoulder to the fingertips: exactly two arms in total, each connected to its own shoulder; if any arm, wrist or hand is not connected, redraw the pose with only the left arm visible.";
+}
 function stylePrompt(p, st){
   var t = TYPES[p.type], w = whoOf(t), kid = t.who === "child";
   var desc = p.desc.trim() ? ", " + p.desc.trim() : "";
@@ -2376,6 +2384,7 @@ function stylePrompt(p, st){
   lines.push("", "ANATOMY LOCK: natural human anatomy with exactly two arms and two hands in total; no extra, duplicated, merged or oddly long arms, each visible arm clearly connected to its own shoulder, natural arm length and natural body proportions. Any arm or hand that is not needed stays out of the frame.");
   if(TGROUP[p.type] === "finger" || TGROUP[p.type] === "wrist"){
     lines.push("", "HAND LOCK: the hands and arms must look like they belong to the same person as in image 1: same skin tone and texture, slender natural proportions, natural finger length and the same nail shape and length as in image 1 (if the hands are visible in image 1, copy them exactly). Natural anatomy: exactly five fingers on each hand, no extra or merged fingers, no elongated or oversized hand. A hand is about as long as the face from chin to hairline, never larger. Keep the hand at about the same distance from the camera as the face, with NO foreshortening and NO hand pointing toward the lens. Use an 85mm portrait-lens look with natural compression, no wide-angle distortion.");
+    lines.push("", armLock(TGROUP[p.type]));
   }
   if(kid){ lines.push("", KID_NOTE); }
   lines.push("",
@@ -3426,7 +3435,7 @@ function vdBuild(kind){
     L.push("FRAMING (very important): the body part and the jewelry stay centered and fully inside the frame with " + mg[1] + " of empty space on every side, never cropped by the edges; the jewelry is the sharp focal point, the rest softly out of focus.");
   } else if(mode === "hold"){
     L.push("FRAMING (very important): a balanced " + (g === "ankle" ? "full-length seated" : "half-body") + " portrait of the model with comfortable empty space around her, so that BOTH her face and the jewelry are clearly visible together. The jewelry is held at about the same distance from the camera as her face, never closer, so it keeps its natural size next to her face and hand. The camera stays at a normal portrait distance.");
-    L.push("HAND LOCK: natural anatomy with exactly two arms and two hands, exactly five fingers on each hand, a graceful relaxed grip, the hand holding the jewelry is about as long as her face from chin to hairline, never larger, no extra or merged fingers, the hand is not pointing toward the lens.");
+    L.push("HAND LOCK: natural anatomy with exactly two arms and two hands, each arm one continuous limb from shoulder to hand (no floating or extra forearm), exactly five fingers on each hand, a graceful relaxed grip, the hand holding the jewelry is about as long as her face from chin to hairline, never larger, no extra or merged fingers, the hand is not pointing toward the lens.");
   } else if(mode === "worn"){
     L.push(wornFrame);
   } else {
