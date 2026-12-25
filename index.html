@@ -572,7 +572,7 @@ video{max-width:100%}
   <div class="panel" id="tab-shop" style="display:none">
     <div class="card">
       <h2>Kịch bản video giới thiệu tiệm</h2>
-      <p class="hint2" style="margin:0">Chọn một kịch bản, bấm sao chép prompt từng cảnh, dán vào Gemini cùng ảnh đính kèm (bảng hiệu, tủ bạc...). Mỗi cảnh là một clip ngắn, bạn ghép lại trong CapCut, chèn chữ, thu lời thuyết minh.</p>
+      <p class="hint2" style="margin:0">Chọn một kịch bản, bấm sao chép prompt từng cảnh, dán vào Gemini cùng ảnh đính kèm (bảng hiệu, tủ bạc...). Mỗi cảnh là một clip ngắn, ghép lại trong Xưởng Video Bạc. Video có người mẫu: dùng kịch bản ★ 15 (mỗi cảnh có nút ẢNH khung đầu và nút VIDEO, giữ đúng một người mẫu).</p>
       <label>Chọn kịch bản</label>
       <select id="shScript"></select>
       <p class="hint2" id="shDesc"></p>
@@ -2489,10 +2489,51 @@ var SH_SCENES = {
   altar:{n:"Bàn thờ: nến, nhang, khói nhẹ", ph:"Không cần ảnh",
     p:function(o){ return "Respectful, calm shot of a neat Vietnamese altar table: lit candles, thin incense smoke rising slowly, fresh fruit and flowers, warm soft light, a very slow push-in with shallow depth of field. No people." + shTail(o); }},
   promo_bg:{n:"Nền sang trọng, chừa trống để chèn chữ ưu đãi", ph:"Không cần ảnh",
-    p:function(o){ return "Luxurious animated background for a promotion: soft deep red velvet with drifting silver sparkles and gentle light rays, a few silver jewelry pieces softly out of focus at the edges, a large clean empty area in the center for text to be added later. Slow smooth motion. No people." + shTail(o); }}
+    p:function(o){ return "Luxurious animated background for a promotion: soft deep red velvet with drifting silver sparkles and gentle light rays, a few silver jewelry pieces softly out of focus at the edges, a large clean empty area in the center for text to be added later. Slow smooth motion. No people." + shTail(o); }},
+  /* --- người mẫu ghé tiệm (v2.1): mỗi cảnh có ảnh khung đầu + video --- */
+  m_shop:{n:"Toàn cảnh tiệm, người mẫu bước tới cửa", ph:"Ảnh khung đầu vừa tạo bằng nút ẢNH (người mẫu trước tiệm)",
+    iph:"1) Ảnh gốc người mẫu, 2) Ảnh mặt tiền tiệm thật thấy đủ bảng hiệu (ảnh sáng nhất)",
+    img:function(o){ return shmHead(o) + "Use attached photo 2 (the real shop front) as the exact background. KEEP THE SHOP AND ITS SIGN EXACTLY AS IN PHOTO 2: same shape, letters, logo and colors; never redraw, translate or invent any text; the whole shop front and the full sign stay visible in the upper part of the frame. Place the " + o.w.n + " from attached photo 1 standing on the pavement in front of the shop, full body, about one third of the frame height, body turned three-quarters toward the shop entrance, one foot slightly forward as if about to walk in, looking back toward the camera with a soft smile. Realistic scale: life-size next to the door and the display. " + shmId(o) + " " + shmLight(o, "bright daylight on the shop front") + shmEnd(o); },
+    p:function(o){ return "Use the attached image as the exact first frame. The " + o.w.n + " walks slowly and naturally toward the shop entrance, two or three small steps, " + o.w.p + " hair and clothes moving softly, then glances back at the camera with a warm smile; the camera makes a slow, smooth push-in toward the shop. KEEP THE SIGN EXACTLY AS IN THE FIRST FRAME: same letters, logo and colors in every frame, never redrawn, never melting into fake text." + shmSame(o) + SH_ANAT.replace(", no clear faces", "") + shTail(o, true); }},
+  m_counter:{n:"Người mẫu ở quầy sáng, ngắm tủ bạc rồi chỉ món", ph:"Ảnh khung đầu vừa tạo bằng nút ẢNH (người mẫu ở quầy)",
+    iph:"1) Ảnh gốc người mẫu, 2) Ảnh tủ bạc, quầy thật của tiệm (chọn ảnh sáng, gọn nhất), 3) Ảnh món cần quảng cáo",
+    img:function(o){ return shmHead(o) + "Use attached photo 2 (the shop's real silver display cabinet) as the setting: keep the cabinet, its shape and the silver pieces inside it as in the photo, do not add products the photo does not show. The " + o.w.n + " from attached photo 1 stands beside the glass counter in a medium shot from the waist up, body angled toward the cabinet, leaning slightly forward and looking down at the silver pieces through the glass, one hand resting lightly on the counter edge, the other hand pointing gently at one piece. Both " + o.w.p + " face and the cabinet are clearly visible. Natural anatomy: exactly two arms and two hands, each arm one continuous limb from shoulder to hand, five fingers on each hand. " + shmId(o) + " " + shmLight(o, "the glass cabinet glowing softly with its own warm lights") + shmEnd(o); },
+    p:function(o){ return "Use the attached image as the exact first frame. The " + o.w.n + " looks along the silver pieces in the cabinet, " + o.w.p + " eyes stop on one piece, " + o.w.s + " points at it gently, then looks up at the camera with a bright, warm smile; a tiny slow camera arc. Keep the cabinet and every silver piece exactly the same in every frame, no new objects." + shmSame(o) + " Natural anatomy: exactly two arms and two hands, each arm one continuous limb from shoulder to hand, five fingers on each hand." + shTail(o, true); }},
+  m_try:{n:"Người mẫu đeo món, cận nửa người (cảnh chính)", ph:"Ảnh khung đầu vừa tạo bằng nút ẢNH (người mẫu đang đeo món)",
+    iph:"1) Ảnh gốc người mẫu, 2) Ảnh món cần quảng cáo (rõ nét), 3) (tùy) ảnh tủ bạc làm nền mờ phía sau",
+    img:function(o){ return shmHead(o) + "A bright half-body portrait, head to waist, of the " + o.w.n + " from attached photo 1 inside the jewelry shop, wearing the jewelry from attached photo 2 (" + o.t.en + o.desc + "). " + o.t.place + " Reproduce the jewelry exactly as in photo 2: same design, chain pattern, pendant, stones and clasp; do not redesign it. " + (SCALES[o.type] || "Keep the jewelry at its true real-world size.") + " " + shmArm(o) + "Background: the real shop softly out of focus behind " + o.w.o + (o.g === "neck" ? "; if " + o.w.p + " hair covers the jewelry, move only the hair behind the shoulders" : "") + ". " + shmId(o) + " " + shmLight(o, "a soft light catching the silver") + shmEnd(o); },
+    p:function(o){ return "Use the attached image as the exact first frame. " + shmMove(o) + " The camera makes a slow, smooth arc of about 15 degrees with a gentle push-in. The jewelry stays exactly the same design and size, firmly worn in the same place, never floating, never morphing." + shmSame(o) + " Natural anatomy: exactly two arms and two hands, each arm one continuous limb from shoulder to hand, five fingers on each hand." + shTail(o, true); }},
+  m_zoom:{n:"Zoom cận món trên người", ph:"Ảnh khung đầu của cảnh người mẫu đeo món (cảnh trước). Không cần tạo ảnh mới",
+    p:function(o){ return "Use the attached image as the exact first frame. The camera slowly and smoothly pushes in to an extreme close-up of the " + o.t.en + " on " + o.w.p + " " + ({neck:"neck and collarbone", ear:"ear", finger:"hand", wrist:"wrist", ankle:"ankle"}[o.g] || "body") + ", ending with the jewelry sharp and centered and filling about half of the frame, soft sparkles moving across the polished silver. The " + o.w.n + " stays almost still, breathing naturally. The jewelry keeps exactly the same design, size and position in every frame, never morphs, never gains or loses parts. Same skin tone and outfit as the first frame. Shallow depth of field." + shTail(o, true); }}
 };
+
+/* khóa người mẫu, ánh sáng cho kịch bản người mẫu ghé tiệm */
+function shmHead(o){ return "Create one photorealistic " + (SH_RATIO[o.ratio] || "9:16 vertical") + " photo for a premium silver jewelry shop advertisement. "; }
+function shmId(o){ return "IDENTITY LOCK (most important): the " + o.w.n + " is exactly the model in attached photo 1: the same face, eyes, nose, lips, face shape, hairstyle, hair color, skin tone and body, and the SAME outfit (same garment, same color, same neckline). Never replace " + o.w.o + " with another person, never change " + o.w.p + " clothes or hair color."; }
+function shmLight(o, extra){ return "LIGHT AND BACKGROUND: bright, clean and evenly lit like a premium jewelry boutique advertisement, " + extra + ", soft warm-white light on " + o.w.p + " face and on the jewelry, the background clearly visible but bright and tidy: no dark corners, no gloomy or dirty look, no harsh shadows. Brighten and tidy the real shop, but do not add furniture, products, signs or text it does not have."; }
+function shmEnd(o){ return " No other people with clear faces. No added text, no logo, no watermark."; }
+function shmSame(o){ return " SAME PERSON for the whole clip: " + o.w.p + " face, hair and outfit stay exactly as in the first frame, no morphing, no change of clothes."; }
+function shmArm(o){ return (o.g === "wrist" || o.g === "finger") ? (o.w.n === "woman" ? armLock(o.g) + " " : "Each arm is one continuous limb from shoulder to hand, exactly two arms; the jewelry is only on the hand or wrist named above, never on a floating or extra arm. ") : ""; }
+function shmMove(o){
+  var who = "The " + o.w.n + " ", L = o.w.n === "woman" ? o.w.p + " left hand" : "the hand wearing the jewelry";
+  return {
+    neck: who + "gently touches the pendant with " + o.w.p + " fingertips, turns " + o.w.p + " head slightly left and right so the light runs across the necklace, then smiles warmly at the camera.",
+    ear: who + "tucks a strand of hair behind " + o.w.p + " ear and slowly turns " + o.w.p + " head to show the earring, which stays on the earlobe at its true small size, then smiles at the camera.",
+    finger: who + "raises " + L + " near " + o.w.p + " chin, slowly turns it so the ring on " + o.w.p + " finger catches the light, then smiles at the camera.",
+    wrist: who + "slowly raises " + L + " near " + o.w.p + " face and turns the wrist so the light runs across the bracelet, then smiles at the camera.",
+    ankle: who + "shifts " + o.w.p + " weight and lifts one foot slightly so the anklet catches the light, then smiles at the camera."
+  }[o.g] || who + "moves gently and smiles at the camera.";
+}
 function shV(s, o){ return s.replace(/\{(\w+)\}/g, function(m, k){ return o[k] || ("[" + k + "]"); }); }
 var SH_SCRIPTS = [
+ {id:"s15", n:"★ 15. Người mẫu ghé tiệm: video chuyển động thật (5 cảnh)", d:"Một người mẫu xuyên suốt (cùng mặt, cùng áo), nền tiệm sáng đẹp, cảnh nào cũng là clip chuyển động thật. Làm đúng thứ tự: chọn 1 ảnh gốc người mẫu đã duyệt; ở mỗi cảnh bấm nút ẢNH, tạo ảnh khung đầu, đặt cạnh ảnh gốc so mặt, tóc, áo (khác là làm lại); rồi bấm nút VIDEO để Gemini làm clip từ ảnh đó. Không dùng ảnh tĩnh thay clip. Hết lượt tạo video thì để hôm sau làm tiếp.", model:true,
+  sc:[
+   {s:"m_shop", vo:"{nam} ở {cho}, có một tiệm bạc quen.", tx:"{ten}"},
+   {s:"m_counter", vo:"Ghé tiệm, ngắm từng món ngay trong tủ bạc.", tx:"Ngắm tận mắt, chọn tận tay"},
+   {s:"m_try", vo:"Đeo thử lên, là thấy hợp liền.", tx:"Đeo lên là hợp"},
+   {s:"m_zoom", vo:"Nhìn gần mới thấy từng đường nét của món bạc.", tx:"Rõ từng đường nét"},
+   {s:"sign_out", vo:"{ten}, mời bạn ghé tiệm hoặc nhắn tin để được tư vấn.", tx:"{lienhe}"}],
+  cap:"Ghé {ten} ở {cho}, ngắm tận mắt, đeo thử tận tay. Nhắn tin để được tư vấn hoặc xem thêm tại {web}. #{tag} #tiembac #bac"},
  {id:"s1", n:"1. Giới thiệu tổng quan tiệm (6 cảnh, ~48s)", d:"Kịch bản đầy đủ nhất: bảng hiệu, tủ bạc, thu đổi, cầm đồ, ship toàn quốc, kết.",
   sc:[
    {s:"sign_in", vo:"{nam} bên bà con {cho}, {ten}, tiệm bạc cao cấp tin cậy của bạn.", tx:"{nam} tại {cho}"},
@@ -2609,6 +2650,8 @@ function shOpts(){
   o.cho = $("shCho").value.trim() || SH_DEF.cho; o.web = $("shWeb").value.trim() || SH_DEF.web;
   o.lienhe = $("shLH").value.trim() || "[Zalo / số điện thoại / địa chỉ]";
   o.ratio = $("shRatio").value; o.dur = $("shDur").value;
+  o.type = $("qType").value; o.t = TYPES[o.type] || TYPES.necklace; o.w = whoOf(o.t); o.g = TGROUP[o.type] || "neck";
+  o.desc = $("qDesc").value.trim() ? ", " + $("qDesc").value.trim() : ""; o.kid = o.t.who === "child";
   return o;
 }
 function shSave(){
@@ -2626,14 +2669,15 @@ function shLoad(){
 function shCur(){ var id = $("shScript").value; return SH_SCRIPTS.filter(function(x){ return x.id === id; })[0] || SH_SCRIPTS[0]; }
 function shRender(){
   var sc = shCur(), o = shOpts(), box = $("shScenes");
-  $("shDesc").textContent = sc.d + " Tổng khoảng " + (sc.sc.length * (+o.dur)) + " giây.";
+  $("shDesc").textContent = sc.d + " Tổng khoảng " + (sc.sc.length * (+o.dur)) + " giây." + (sc.model ? " Món: " + o.t.label + " (đổi ở thẻ đầu tiên, ô Loại trang sức)." + (o.kid ? " LƯU Ý: kịch bản này chỉ dùng cho món người lớn, không dùng người mẫu trẻ em." : "") : "");
   box.innerHTML = sc.sc.map(function(c, i){
     var S = SH_SCENES[c.s];
     return '<div class="prod"><b>Cảnh ' + (i + 1) + ": " + esc(S.n) + '</b>' +
-      '<div class="hint2"><b>Đính kèm:</b> ' + esc(S.ph) + '</div>' +
+      (S.img ? '' : '<div class="hint2"><b>Đính kèm:</b> ' + esc(S.ph) + '</div>') +
       '<div style="margin-top:6px"><b>Lời thuyết minh:</b> ' + esc(shV(c.vo, o)) + '</div>' +
       '<div class="hint2"><b>Chữ chèn trên màn hình:</b> ' + esc(shV(c.tx, o)) + '</div>' +
-      '<div class="row"><button class="small" data-i="' + i + '">Sao chép prompt cảnh ' + (i + 1) + '</button></div></div>';
+      (S.img ? '<div class="hint2"><b>Bước 1, ảnh khung đầu, đính kèm:</b> ' + esc(S.iph) + '</div><div class="row"><button class="small alt" data-i="' + i + '" data-k="img">1. Prompt ẢNH khung đầu cảnh ' + (i + 1) + '</button></div><div class="hint2"><b>Bước 2:</b> so ảnh vừa tạo với ảnh gốc người mẫu (mặt, tóc, áo phải giống), sáng đẹp mới làm video.</div><div class="hint2"><b>Bước 3, video, đính kèm:</b> ' + esc(S.ph) + '</div>' : '') +
+      '<div class="row"><button class="small" data-i="' + i + '">' + (S.img ? '2. Prompt VIDEO cảnh ' : 'Sao chép prompt cảnh ') + (i + 1) + '</button></div></div>';
   }).join("");
 }
 function shDoc(){
@@ -2641,7 +2685,10 @@ function shDoc(){
   L.push(sc.n.replace(/^\d+\.\s*/, "").toUpperCase(), "Tỉ lệ " + o.ratio + ", mỗi cảnh " + o.dur + " giây, tổng khoảng " + (sc.sc.length * (+o.dur)) + " giây.", "");
   sc.sc.forEach(function(c, i){
     var S = SH_SCENES[c.s];
-    L.push("CẢNH " + (i + 1) + ": " + S.n, "Đính kèm: " + S.ph, "Lời thuyết minh: " + shV(c.vo, o), "Chữ chèn: " + shV(c.tx, o), "Prompt Gemini:", S.p(o), "");
+    L.push("CẢNH " + (i + 1) + ": " + S.n);
+    if(S.img) L.push("Bước 1, ảnh khung đầu. Đính kèm: " + S.iph, "Prompt ẢNH (Gemini tạo ảnh):", S.img(o), "Bước 2: so ảnh vừa tạo với ảnh gốc người mẫu, giống mới làm tiếp.", "Bước 3, video. Đính kèm: " + S.ph, "Prompt VIDEO (Gemini tạo video từ ảnh):");
+    else L.push("Đính kèm: " + S.ph, "Prompt Gemini:");
+    L.push(S.p(o), "Lời thuyết minh: " + shV(c.vo, o), "Chữ chèn: " + shV(c.tx, o), "");
   });
   L.push("CHÚ THÍCH ĐĂNG BÀI:", shV(sc.cap, o));
   return L.join("\n");
@@ -2649,16 +2696,19 @@ function shDoc(){
 (function(){
   $("shScript").innerHTML = SH_SCRIPTS.map(function(x){ return '<option value="' + x.id + '">' + esc(x.n) + '</option>'; }).join("");
   shLoad(); shRender();
+  $("qType").addEventListener("change", shRender); $("qDesc").addEventListener("change", shRender);
   ["shTen", "shNam", "shCho", "shWeb", "shLH", "shRatio", "shDur", "shScript"].forEach(function(id){
     $(id).addEventListener("change", function(){ shSave(); shRender(); });
     $(id).addEventListener("input", function(){ shSave(); });
   });
   $("shScenes").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
-    var sc = shCur(), o = shOpts(), c = sc.sc[+b.getAttribute("data-i")], S = SH_SCENES[c.s];
-    var txt = S.p(o); copyText(txt);
+    var sc = shCur(), o = shOpts(), c = sc.sc[+b.getAttribute("data-i")], S = SH_SCENES[c.s], isImg = b.getAttribute("data-k") === "img" && S.img;
+    var txt = isImg ? S.img(o) : S.p(o); copyText(txt);
     $("shStatus").className = "status ok";
-    $("shStatus").textContent = "Đã sao chép prompt cảnh " + (+b.getAttribute("data-i") + 1) + ". Dán vào Gemini. Đính kèm: " + S.ph + ".";
+    $("shStatus").textContent = isImg
+      ? "Đã sao chép prompt ẢNH khung đầu cảnh " + (+b.getAttribute("data-i") + 1) + ". Dán vào Gemini (tạo ảnh). Đính kèm đúng thứ tự: " + S.iph + "."
+      : "Đã sao chép prompt " + (S.img ? "VIDEO " : "") + "cảnh " + (+b.getAttribute("data-i") + 1) + ". Dán vào Gemini (tạo video). Đính kèm: " + S.ph + ".";
   });
   $("shCopyAll").onclick = function(){ copyText(shDoc()); $("shStatus").className = "status ok"; $("shStatus").textContent = "Đã sao chép toàn bộ kịch bản (lời thuyết minh, chữ chèn, prompt từng cảnh, chú thích đăng bài). Dán vào Ghi chú hoặc Zalo để lưu."; };
   $("shCopyVO").onclick = function(){
